@@ -18,6 +18,7 @@
   <a href="#project-structure">Structure</a> ·
   <a href="#getting-started">Getting started</a> ·
   <a href="#usage">Usage</a> ·
+  <a href="#validation">Validation</a> ·
   <a href="#notes">Notes</a>
 </p>
 
@@ -42,7 +43,8 @@ The skill is deliberately narrow: it covers new repositories and scaffolding for
 - **Deterministic handoff** — restates the chosen architecture and stack in one line, presents a concise layout and stack plan with any standard defaults, and proceeds without waiting unless the plan adds a new service, database, framework, runtime, or repository boundary not already chosen. Then it verifies the scaffold.
 - **Language-aware** — asks in the user’s language while retaining the terms Monorepo, Polyrepo, and tech stack.
 - **Reference examples** — illustrative Monorepo and Polyrepo layouts live outside the main skill file in [`references/structure-examples.md`](references/structure-examples.md).
-- **Markdown-only** — no runtime, dependencies, build step, or scripts.
+- **Behavioral scenarios** — manual, prompt-level evaluations for the gate and its edge cases live in [`evals/scenarios.md`](evals/scenarios.md).
+- **Markdown-only skill** — the skill itself has no runtime, dependencies, build step, or scripts; validation tooling lives outside the installed bundle.
 
 ## Tech stack
 
@@ -52,8 +54,9 @@ The skill is deliberately narrow: it covers new repositories and scaffolding for
 | Agent platform | DeepSeek Harness (DSH) |
 | Instruction language | English; questions are asked in the user’s language |
 | Documentation | Markdown — `README.md` and `README.th.md` |
-| Dependencies | None |
-| Runtime / build | None |
+| Validation | Python 3 + PyYAML; [GitHub Actions workflow](.github/workflows/validate.yml) |
+| Dependencies | None for the skill; `PyYAML` for contributors and CI |
+| Runtime / build | None for the skill; no build step |
 
 ## Project structure
 
@@ -63,15 +66,24 @@ skill-proarcsel/
   README.md                     English documentation
   README.th.md                  Thai documentation
   LICENSE                       MIT license
+  requirements-dev.txt          PyYAML for validation
   references/
     structure-examples.md       illustrative Monorepo and Polyrepo layouts
+  evals/
+    README.md                   how to run the behavioral scenarios
+    scenarios.md                manual behavioral scenarios
+  scripts/
+    validate.py                 static repository checks
+  .github/
+    workflows/
+      validate.yml              GitHub Actions validation
 ```
 
 The repository is named `skill-proarcsel`, while the installed skill directory and frontmatter name are `proarcsel`.
 
 ## Getting started
 
-Requirements: DeepSeek Harness (DSH) and Git. There is nothing to install or build.
+Requirements for using the skill: DeepSeek Harness (DSH) and Git. There is nothing to install or build. Contributors also need Python 3.9+ for [validation](#validation).
 
 Clone the skill into your user-level skills directory:
 
@@ -113,6 +125,19 @@ Tech Stack: Go + PostgreSQL
 
 If the project goal is unclear, the agent also asks what you are building in the same message. When both decisions are settled, it restates them, presents a concise plan with any standard defaults, and proceeds without waiting unless the plan adds a new service, database, framework, runtime, or repository boundary you have not chosen. After scaffolding, it verifies that the layout and stack match your selections.
 
+## Validation
+
+Static checks run on every push and pull request through [`.github/workflows/validate.yml`](.github/workflows/validate.yml). Run the same checks locally:
+
+```bash
+python3 -m pip install -r requirements-dev.txt
+python3 scripts/validate.py
+```
+
+The script checks the skill frontmatter, description length, model/user invocation flags, relative links and heading anchors, required files, the license, trailing whitespace, and final newlines.
+
+Behavioral scenarios are manual. Follow [`evals/README.md`](evals/README.md) and run the cases in [`evals/scenarios.md`](evals/scenarios.md) against a fresh DSH session in a disposable directory. Static validation cannot prove that an agent obeys the gate.
+
 ## Notes
 
 - **Source of truth** — [`SKILL.md`](SKILL.md) contains the actual instructions. Keep this README and [`README.th.md`](README.th.md) in sync when the skill changes.
@@ -120,5 +145,4 @@ If the project goal is unclear, the agent also asks what you are building in the
 - **Scope** — new software repositories and scaffolding only. General programming questions, existing-app feature work, bug fixes, snippets, and routine code edits are out of scope.
 - **Existing projects** — reuse only an architecture or stack that is clearly established and applicable to the new component. If an app or service is being added to an existing project, the agent asks about any gate decision that remains open.
 - **Structure examples** — [`references/structure-examples.md`](references/structure-examples.md) is optional and illustrative. Omit entries the project does not need.
-- **Checks** — there is no automated test suite or build. Before committing, verify that the frontmatter is valid YAML, `name` is `proarcsel`, relative links resolve, and the catalog description still describes both decisions.
 - **License** — MIT (see [LICENSE](LICENSE)).

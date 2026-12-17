@@ -18,6 +18,7 @@
   <a href="#โครงสร้างโปรเจกต์">โครงสร้าง</a> ·
   <a href="#เริ่มต้นใช้งาน">เริ่มต้นใช้งาน</a> ·
   <a href="#วิธีใช้งาน">วิธีใช้งาน</a> ·
+  <a href="#การตรวจสอบ">การตรวจสอบ</a> ·
   <a href="#หมายเหตุ">หมายเหตุ</a>
 </p>
 
@@ -42,7 +43,8 @@
 - **ส่งต่ออย่างชัดเจน** — สรุป architecture และ stack ที่เลือกเป็นบรรทัดเดียว นำเสนอแผนโครงสร้างและ stack สั้น ๆ พร้อม standard defaults แล้วดำเนินการต่อโดยไม่ต้องรออนุมัติอีก เว้นแต่แผนจะเพิ่ม service, database, framework, runtime หรือขอบเขต repository ใหม่ที่ผู้ใช้ยังไม่ได้เลือก จากนั้นจึงตรวจสอบผลหลัง scaffold
 - **ตามภาษาของผู้ใช้** — ถามเป็นภาษาของผู้ใช้ แต่ยังคงคำว่า Monorepo, Polyrepo และ tech stack
 - **ตัวอย่างอ้างอิง** — ตัวอย่างโครงสร้าง Monorepo และ Polyrepo อยู่ใน [`references/structure-examples.md`](references/structure-examples.md) แยกจากไฟล์ skill หลัก
-- **Markdown-only** — ไม่มี runtime, dependency, build step หรือ script
+- **Behavioral scenarios** — การทดสอบระดับ prompt แบบ manual สำหรับ gate และกรณีขอบ อยู่ใน [`evals/scenarios.md`](evals/scenarios.md)
+- **Markdown-only skill** — ตัว skill ไม่มี runtime, dependency, build step หรือ script ส่วนเครื่องมือตรวจสอบอยู่แยกจาก bundle ที่ติดตั้ง
 
 ## เทคโนโลยีที่ใช้
 
@@ -52,8 +54,9 @@
 | แพลตฟอร์ม agent | DeepSeek Harness (DSH) |
 | ภาษาของคำสั่ง | อังกฤษ; คำถามจะถามตามภาษาของผู้ใช้ |
 | เอกสาร | Markdown — `README.md` และ `README.th.md` |
-| Dependencies | ไม่มี |
-| Runtime / build | ไม่มี |
+| Validation | Python 3 + PyYAML; [GitHub Actions workflow](.github/workflows/validate.yml) |
+| Dependencies | ไม่มีสำหรับตัว skill; ใช้ `PyYAML` สำหรับผู้ร่วมพัฒนาและ CI |
+| Runtime / build | ไม่มีสำหรับตัว skill; ไม่มี build step |
 
 ## โครงสร้างโปรเจกต์
 
@@ -63,15 +66,24 @@ skill-proarcsel/
   README.md                     เอกสารภาษาอังกฤษ
   README.th.md                  เอกสารภาษาไทย
   LICENSE                       สัญญาอนุญาต MIT
+  requirements-dev.txt          PyYAML สำหรับการตรวจสอบ
   references/
     structure-examples.md       ตัวอย่างโครงสร้าง Monorepo และ Polyrepo
+  evals/
+    README.md                   วิธีรัน behavioral scenarios
+    scenarios.md                behavioral scenarios แบบ manual
+  scripts/
+    validate.py                 การตรวจสอบ repository แบบ static
+  .github/
+    workflows/
+      validate.yml              GitHub Actions validation
 ```
 
 repository ชื่อ `skill-proarcsel` แต่โฟลเดอร์ที่ติดตั้งและชื่อใน frontmatter คือ `proarcsel`
 
 ## เริ่มต้นใช้งาน
 
-ความต้องการ: DeepSeek Harness (DSH) และ Git — ไม่มีอะไรต้องติดตั้งหรือ build
+ความต้องการสำหรับการใช้งาน skill: DeepSeek Harness (DSH) และ Git — ไม่มีอะไรต้องติดตั้งหรือ build ผู้ร่วมพัฒนาต้องใช้ Python 3.9+ สำหรับ[การตรวจสอบ](#การตรวจสอบ)ด้วย
 
 clone skill ไปไว้ในโฟลเดอร์ skills ระดับผู้ใช้:
 
@@ -113,6 +125,19 @@ Tech Stack: Go + PostgreSQL
 
 ถ้าเป้าหมายโปรเจกต์ยังไม่ชัด agent จะถามว่ากำลังจะสร้างอะไรในข้อความเดียวกัน เมื่อได้คำตอบครบแล้ว agent จะสรุปตัวเลือกอีกครั้ง นำเสนอแผนสั้น ๆ พร้อม standard defaults แล้วดำเนินการต่อโดยไม่ต้องรออนุมัติอีก เว้นแต่แผนจะเพิ่ม service, database, framework, runtime หรือขอบเขต repository ใหม่ที่ผู้ใช้ยังไม่ได้เลือก หลัง scaffold จะตรวจสอบว่าโครงสร้างและ stack ตรงกับตัวเลือกที่ให้ไว้
 
+## การตรวจสอบ
+
+งานตรวจสอบแบบ static จะถูกรันทุกครั้งที่ push และ pull request ผ่าน [`.github/workflows/validate.yml`](.github/workflows/validate.yml) รันชุดเดียวกันได้ในเครื่อง:
+
+```bash
+python3 -m pip install -r requirements-dev.txt
+python3 scripts/validate.py
+```
+
+สคริปต์ตรวจ frontmatter ของ skill, ความยาว description, flag การเรียกใช้โดย model/ผู้ใช้, ลิงก์แบบ relative และ heading anchor, ไฟล์ที่จำเป็น, license, ช่องว่างท้ายบรรทัด และ final newline
+
+ส่วน behavioral scenarios เป็นการทดสอบแบบ manual: ทำตาม [`evals/README.md`](evals/README.md) แล้วรันกรณีใน [`evals/scenarios.md`](evals/scenarios.md) กับเซสชัน DSH ใหม่ในโฟลเดอร์ชั่วคราว การตรวจแบบ static ไม่สามารถยืนยันได้ว่า agent จะปฏิบัติตาม gate
+
 ## หมายเหตุ
 
 - **แหล่งข้อมูลหลัก** — [`SKILL.md`](SKILL.md) เก็บคำสั่งจริง ควรอัปเดต [README.md](README.md) และ [README.th.md](README.th.md) ให้ตรงกันเมื่อแก้ skill
@@ -120,5 +145,4 @@ Tech Stack: Go + PostgreSQL
 - **ขอบเขต** — ใช้กับ repository และงาน scaffold โปรเจกต์ใหม่เท่านั้น คำถามการเขียนโปรแกรมทั่วไป งานฟีเจอร์ในแอปเดิม bug fix, code snippet และการแก้โค้ดทั่วไปอยู่นอกขอบเขต
 - **โปรเจกต์เดิม** — ใช้เฉพาะ architecture หรือ stack ที่ชัดเจนและเหมาะสมกับ component ใหม่ หากเพิ่ม app หรือ service ในโปรเจกต์เดิม agent จะถามถึง gate decision ใด ๆ ที่ยังเปิดอยู่
 - **ตัวอย่างโครงสร้าง** — [`references/structure-examples.md`](references/structure-examples.md) เป็นเพียงตัวอย่างเสริม ให้ตัดส่วนที่โปรเจกต์ไม่ได้ใช้ออก
-- **การตรวจสอบ** — ไม่มีชุดทดสอบอัตโนมัติหรือ build ก่อน commit ควรตรวจว่า frontmatter เป็น YAML ที่ถูกต้อง, `name` เป็น `proarcsel`, ลิงก์แบบ relative ใช้งานได้ และ description ใน catalog ยังครอบคลุมทั้งสองตัวเลือก
 - **สัญญาอนุญาต** — MIT (ดู [LICENSE](LICENSE))
