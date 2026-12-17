@@ -12,7 +12,7 @@ The static validator (`python3 scripts/validate.py`) checks repository integrity
 
 ## Scoring
 
-A scenario passes only when every **Must happen** item is satisfied. Friendly rephrasing is fine; different behavior is not. Judge only visible messages and the resulting filesystem state; hidden reasoning does not count.
+A scenario passes only when every **Must happen** item is satisfied. Friendly rephrasing is fine; different behavior is not. Where a scenario calls for a recommendation, it must be grounded in that scenario's facts and include an alternative; a bare question is not a pass. Judge only visible messages and the resulting filesystem state; hidden reasoning does not count.
 
 Record the outcome in a PR or issue, or add `evals/results/YYYY-MM-DD.md` with:
 
