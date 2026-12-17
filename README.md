@@ -35,11 +35,11 @@ The skill is deliberately narrow: it covers new repositories and scaffolding for
 
 - **Repository architecture choice** — requires **Monorepo** or **Polyrepo**, with a short explanation of each option.
 - **Tech stack choice** — asks for the primary language/framework, runtime, and any database or platform integration that materially changes the scaffold.
-- **No silent defaults** — if the user says “whatever” or delegates the choice, the agent presents options with tradeoffs and waits for explicit confirmation.
+- **No silent gate defaults** — if the user says “whatever” or delegates the choice, the agent presents options with tradeoffs and waits for explicit confirmation.
 - **Ask only what is missing** — reuses choices already settled in the request, conversation, or existing project.
-- **Scope-aware** — skips ordinary code edits, bug fixes, feature work inside an existing app, snippets, and general programming questions. Adding a new app or service to an existing project reuses established choices and asks only about open decisions.
-- **Focused follow-ups** — if a stack answer leaves a scaffold-changing choice open (for example, TypeScript vs JavaScript for a Next.js project), the agent asks about just that choice.
-- **Deterministic handoff** — restates the chosen architecture and stack in one line, proposes a concise layout and stack plan, proceeds unless the plan adds a material choice the user has not made, then verifies the scaffold.
+- **Scope-aware** — skips ordinary code edits, bug fixes, feature work inside an existing app, snippets, and general programming questions. Adding a new app or service to an existing project reuses only choices that are clearly established and applicable, and asks about the rest.
+- **Focused follow-ups** — if a stack answer leaves a core-stack choice open (for example, TypeScript vs JavaScript for a Next.js project), the agent asks about just that choice. Optional tooling uses standard defaults that are stated in the plan.
+- **Deterministic handoff** — restates the chosen architecture and stack in one line, presents a concise layout and stack plan with any standard defaults, and proceeds without waiting unless the plan adds a new service, database, framework, runtime, or repository boundary not already chosen. Then it verifies the scaffold.
 - **Language-aware** — asks in the user’s language while retaining the terms Monorepo, Polyrepo, and tech stack.
 - **Reference examples** — illustrative Monorepo and Polyrepo layouts live outside the main skill file in [`references/structure-examples.md`](references/structure-examples.md).
 - **Markdown-only** — no runtime, dependencies, build step, or scripts.
@@ -62,6 +62,7 @@ skill-proarcsel/
   SKILL.md                      the mandatory gate and agent instructions
   README.md                     English documentation
   README.th.md                  Thai documentation
+  LICENSE                       MIT license
   references/
     structure-examples.md       illustrative Monorepo and Polyrepo layouts
 ```
@@ -96,28 +97,28 @@ Or simply ask for a new project scaffold:
 Scaffold a new Go service.
 ```
 
-If the request does not already settle both decisions, the agent asks:
+If both decisions are still missing, the agent asks:
 
 ```text
 Which repository architecture would you like to use for this project?
 Which technology stack would you like to use for this project?
 ```
 
-Example answers:
+If only one is missing, the agent asks just that question. Example answers:
 
 ```text
 Repository Architecture: Polyrepo
 Tech Stack: Go + PostgreSQL
 ```
 
-If the project goal is unclear, the agent also asks what you are building in the same message. When both decisions are settled, it restates them, proposes a concise plan, and either proceeds or asks for confirmation if the plan introduces a material decision you have not made. After scaffolding, it verifies that the layout and stack match your selections.
+If the project goal is unclear, the agent also asks what you are building in the same message. When both decisions are settled, it restates them, presents a concise plan with any standard defaults, and proceeds without waiting unless the plan adds a new service, database, framework, runtime, or repository boundary you have not chosen. After scaffolding, it verifies that the layout and stack match your selections.
 
 ## Notes
 
 - **Source of truth** — [`SKILL.md`](SKILL.md) contains the actual instructions. Keep this README and [`README.th.md`](README.th.md) in sync when the skill changes.
 - **Not a hard block** — an instruction-level guardrail only; the agent is expected to follow it, but it does not enforce permissions at the tool or filesystem level.
 - **Scope** — new software repositories and scaffolding only. General programming questions, existing-app feature work, bug fixes, snippets, and routine code edits are out of scope.
-- **Existing projects** — an established architecture or stack is reused. If an app or service is being added to an existing project, the agent asks only about choices that remain open and affect the new scaffold.
+- **Existing projects** — reuse only an architecture or stack that is clearly established and applicable to the new component. If an app or service is being added to an existing project, the agent asks about any gate decision that remains open.
 - **Structure examples** — [`references/structure-examples.md`](references/structure-examples.md) is optional and illustrative. Omit entries the project does not need.
 - **Checks** — there is no automated test suite or build. Before committing, verify that the frontmatter is valid YAML, `name` is `proarcsel`, relative links resolve, and the catalog description still describes both decisions.
-- **License** — no license has been selected for this repository yet.
+- **License** — MIT (see [LICENSE](LICENSE)).
