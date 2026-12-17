@@ -1,81 +1,123 @@
-# proarcsel
+[EN](README.md) | [TH](README.th.md)
 
-`proarcsel` เป็น skill สำหรับ DeepSeek Harness (DSH) ที่ช่วยให้การเริ่มโปรเจกต์ใหม่ชัดเจนขึ้น: agent ต้องถามและรอคำตอบเรื่อง **Repository Architecture** และ **Tech Stack** ก่อนสร้างไฟล์หรือรันคำสั่ง initialization
+<h1 align="center">proarcsel</h1>
 
-## การทำงาน
+<p align="center">
+  A repository-architecture and tech-stack gate for new software projects.<br>
+  Built for DeepSeek Harness (DSH).
+</p>
 
-ก่อนเริ่ม scaffold โปรเจกต์ใหม่ skill จะ:
+<p align="center">
+  <a href="SKILL.md"><strong>Open SKILL.md</strong></a>
+</p>
 
-1. ถาม **Repository Architecture** — **Monorepo** หรือ **Polyrepo**
-2. ถาม **Tech Stack** — ภาษา, framework, runtime และเทคโนโลยีที่มีผลต่อการ scaffold
-3. สรุปตัวเลือกและเสนอแผนโครงสร้างที่สอดคล้องกัน
-4. ถ้าแผนเพิ่มการตัดสินใจสำคัญที่ผู้ใช้ยังไม่ได้เลือก จะขอ confirmation ก่อนสร้างไฟล์
+<p align="center">
+  <a href="#overview">Overview</a> ·
+  <a href="#features">Features</a> ·
+  <a href="#tech-stack">Tech stack</a> ·
+  <a href="#project-structure">Structure</a> ·
+  <a href="#getting-started">Getting started</a> ·
+  <a href="#usage">Usage</a> ·
+  <a href="#notes">Notes</a>
+</p>
 
-ถ้าผู้ใช้ระบุตัวเลือกมาแล้วบางส่วน skill จะถามเฉพาะส่วนที่ยังขาด ถ้ายังไม่รู้ว่าจะสร้างอะไร จะถามเป้าหมายของโปรเจกต์รวมไปในข้อความเดียวกัน ถ้าผู้ใช้ตอบว่า “อะไรก็ได้” skill จะเสนอทางเลือกพร้อมคำแนะนำและรอการยืนยัน
+---
 
-## ติดตั้ง
+## Overview
 
-### ใช้กับทุกโปรเจกต์
+`proarcsel` is a small, Markdown-only skill for DeepSeek Harness (DSH). It makes a new-project workflow pause before the first project file is created or the first initialization command runs, and asks the user to settle two choices: **repository architecture** and **tech stack**.
 
-วางโฟลเดอร์ของ skill นี้ไว้ที่ `~/.agents/skills/proarcsel`:
+The skill is deliberately narrow: it covers new repositories and scaffolding for new apps, services, starter templates, and boilerplate, not general coding work. It also handles the practical cases around that gate: choices already stated in the request, an unclear project goal, adding an app or service to an existing project, and a user who delegates the decision back to the agent.
 
-```sh
-git clone <repository-url> ~/.agents/skills/proarcsel
-```
+> This is an instruction-level guardrail for agents, not a filesystem or tool-level block.
 
-แทน `<repository-url>` ด้วย URL ของ repository นี้ หรือ absolute path ของ repository ในเครื่อง
+## Features
 
-บน Windows ใช้ `%USERPROFILE%\.agents\skills\proarcsel` เป็นปลายทาง
+- **Repository architecture choice** — requires **Monorepo** or **Polyrepo**, with a short explanation of each option.
+- **Tech stack choice** — asks for the primary language/framework, runtime, and any database or platform integration that materially changes the scaffold.
+- **No silent defaults** — if the user says “whatever” or delegates the choice, the agent presents options with tradeoffs and waits for explicit confirmation.
+- **Ask only what is missing** — reuses choices already settled in the request, conversation, or existing project.
+- **Scope-aware** — skips ordinary code edits, bug fixes, feature work inside an existing app, snippets, and general programming questions. Adding a new app or service to an existing project reuses established choices and asks only about open decisions.
+- **Focused follow-ups** — if a stack answer leaves a scaffold-changing choice open (for example, TypeScript vs JavaScript for a Next.js project), the agent asks about just that choice.
+- **Deterministic handoff** — restates the chosen architecture and stack in one line, proposes a concise layout and stack plan, proceeds unless the plan adds a material choice the user has not made, then verifies the scaffold.
+- **Language-aware** — asks in the user’s language while retaining the terms Monorepo, Polyrepo, and tech stack.
+- **Reference examples** — illustrative Monorepo and Polyrepo layouts live outside the main skill file in [`references/structure-examples.md`](references/structure-examples.md).
+- **Markdown-only** — no runtime, dependencies, build step, or scripts.
 
-### ใช้เฉพาะโปรเจกต์
+## Tech stack
 
-วางไว้ที่ `<project>/.agents/skills/proarcsel` แทน
+| Area | Choice |
+| --- | --- |
+| Skill format | `SKILL.md` with YAML frontmatter (`name` + `description`) |
+| Agent platform | DeepSeek Harness (DSH) |
+| Instruction language | English; questions are asked in the user’s language |
+| Documentation | Markdown — `README.md` and `README.th.md` |
+| Dependencies | None |
+| Runtime / build | None |
 
-DSH ตรวจพบ skill จากทั้งสองตำแหน่งโดยไม่ต้องเริ่มระบบใหม่
-
-## ใช้งาน
-
-เรียกใช้ตรง ๆ ด้วยชื่อ skill:
+## Project structure
 
 ```text
-/proarcsel สร้าง repo ใหม่ชื่อ my-app
+skill-proarcsel/
+  SKILL.md                      the mandatory gate and agent instructions
+  README.md                     English documentation
+  README.th.md                  Thai documentation
+  references/
+    structure-examples.md       illustrative Monorepo and Polyrepo layouts
 ```
 
-หรือเพียงขอให้ agent สร้างโปรเจกต์ใหม่ตามปกติ เช่น:
+The repository is named `skill-proarcsel`, while the installed skill directory and frontmatter name are `proarcsel`.
+
+## Getting started
+
+Requirements: DeepSeek Harness (DSH) and Git. There is nothing to install or build.
+
+Clone the skill into your user-level skills directory:
+
+```bash
+git clone https://github.com/NetParamad/skill-proarcsel.git ~/.agents/skills/proarcsel
+```
+
+For a single project, clone it into `<project>/.agents/skills/proarcsel` instead. On Windows, the user-level path is `%USERPROFILE%\.agents\skills\proarcsel`.
+
+DSH discovers new, renamed, and deleted skills in these roots without a restart.
+
+## Usage
+
+Invoke the skill directly:
 
 ```text
-ช่วย scaffold โปรเจกต์ Go service ใหม่
+/proarcsel create a new repository called my-app
 ```
 
-agent จะหยุดก่อนสร้างไฟล์และถามเรื่อง architecture กับ tech stack ก่อน ตัวอย่างคำตอบ:
+Or simply ask for a new project scaffold:
+
+```text
+Scaffold a new Go service.
+```
+
+If the request does not already settle both decisions, the agent asks:
+
+```text
+Which repository architecture would you like to use for this project?
+Which technology stack would you like to use for this project?
+```
+
+Example answers:
 
 ```text
 Repository Architecture: Polyrepo
 Tech Stack: Go + PostgreSQL
 ```
 
-ถ้าคำขอระบุตัวเลือกไว้แล้ว เช่น `สร้าง repo ใหม่แบบ Polyrepo ด้วย Go` agent จะใช้ตัวเลือกนั้นและถามเฉพาะส่วนที่ยังขาด
+If the project goal is unclear, the agent also asks what you are building in the same message. When both decisions are settled, it restates them, proposes a concise plan, and either proceeds or asks for confirmation if the plan introduces a material decision you have not made. After scaffolding, it verifies that the layout and stack match your selections.
 
-## ขอบเขต
+## Notes
 
-ใช้กับงานสร้าง repository, app, service, starter template หรือ boilerplate ใหม่ รวมถึงการเพิ่ม app/service ในโปรเจกต์เดิมเมื่อยังมีตัวเลือกที่ต้องตัดสินใจ
-
-ไม่ใช้กับงานแก้โค้ด, bug fix, ฟีเจอร์ภายในแอปเดิม, code snippet หรือคำถามการเขียนโปรแกรมทั่วไป
-
-## โครงสร้างไฟล์
-
-```text
-.
-├── SKILL.md
-├── README.md
-└── references/
-    └── structure-examples.md
-```
-
-- `SKILL.md` — คำแนะนำหลักของ skill
-- `references/structure-examples.md` — ตัวอย่างโครงสร้าง Monorepo และ Polyrepo
-- `README.md` — วิธีติดตั้งและใช้งาน
-
-## หมายเหตุ
-
-skill นี้เป็น instruction-level guardrail สำหรับ agent ไม่ใช่ hook หรือ validator ระดับระบบ และไม่ต้องใช้ runtime หรือ build tools เพิ่มเติม
+- **Source of truth** — [`SKILL.md`](SKILL.md) contains the actual instructions. Keep this README and [`README.th.md`](README.th.md) in sync when the skill changes.
+- **Not a hard block** — an instruction-level guardrail only; the agent is expected to follow it, but it does not enforce permissions at the tool or filesystem level.
+- **Scope** — new software repositories and scaffolding only. General programming questions, existing-app feature work, bug fixes, snippets, and routine code edits are out of scope.
+- **Existing projects** — an established architecture or stack is reused. If an app or service is being added to an existing project, the agent asks only about choices that remain open and affect the new scaffold.
+- **Structure examples** — [`references/structure-examples.md`](references/structure-examples.md) is optional and illustrative. Omit entries the project does not need.
+- **Checks** — there is no automated test suite or build. Before committing, verify that the frontmatter is valid YAML, `name` is `proarcsel`, relative links resolve, and the catalog description still describes both decisions.
+- **License** — no license has been selected for this repository yet.
