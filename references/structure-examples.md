@@ -4,7 +4,7 @@ These are illustrative starting points, not fixed layouts. Adapt them to the sel
 
 ## Monorepo
 
-A **Monorepo** is a single Git repository containing multiple applications, services, shared packages, and infrastructure components:
+A **Monorepo** is a single Git repository that can hold multiple applications, services, shared packages, and infrastructure components:
 
 ```text
 project/
@@ -20,7 +20,7 @@ project/
 
 ## Polyrepo
 
-A **Polyrepo** uses separate Git repositories, one for each application, service, shared package, or infrastructure component:
+A **Polyrepo** uses separate Git repositories, one for each independently managed application, service, shared package, or infrastructure component:
 
 ```text
 project-web/

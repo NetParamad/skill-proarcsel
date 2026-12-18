@@ -48,7 +48,7 @@
 - **ตามภาษาของผู้ใช้** — ถามเป็นภาษาของผู้ใช้ แต่ยังคงคำว่า Monorepo, Polyrepo และ tech stack
 - **ตัวอย่างอ้างอิง** — ตัวอย่างโครงสร้าง Monorepo และ Polyrepo อยู่ใน [`references/structure-examples.md`](references/structure-examples.md) แยกจากไฟล์ skill หลัก
 - **Behavioral scenarios** — การทดสอบระดับ prompt แบบ manual สำหรับ gate, decision interview และกรณีขอบ อยู่ใน [`evals/scenarios.md`](evals/scenarios.md)
-- **Markdown-only skill** — ตัว skill ไม่มี runtime, dependency, build step หรือ script ส่วนเครื่องมือตรวจสอบอยู่แยกจาก bundle ที่ติดตั้ง
+- **Markdown-only skill** — ตัว skill ไม่มี runtime, dependency, build step หรือ script ส่วน validation และ evals เป็นเครื่องมือเสริมสำหรับผู้ร่วมพัฒนา และไม่ได้ถูกเรียกใช้โดย skill
 
 ## เทคโนโลยีที่ใช้
 
@@ -78,6 +78,7 @@ skill-proarcsel/
     scenarios.md                behavioral scenarios แบบ manual
   scripts/
     validate.py                 การตรวจสอบ repository แบบ static
+    test_validate.py            unit tests ของ validator
   .github/
     workflows/
       validate.yml              GitHub Actions validation
@@ -115,13 +116,13 @@ DSH ตรวจพบ skill ใหม่ เปลี่ยนชื่อ ห�
 
 เมื่อ agent เข้าใจโจทย์แล้ว จะถาม frontier ปัจจุบันเป็นรอบที่มีหมายเลข แต่ละคำถามมีคำแนะนำ:
 
-> ❓ **Q1** - **Repository architecture**: สำหรับเครื่องมือเดี่ยวนี้ ควรใช้ Monorepo หรือ Polyrepo?
+> ❓ **Q1** - **Repository architecture**: สำหรับเครื่องมือเดี่ยวนี้ ควรใช้ **Polyrepo** แทน **Monorepo** ใช่ไหม?
 >
 > ➡️ แนะนำ **Polyrepo** — หนึ่ง repository สำหรับเครื่องมือเดียวที่ deploy แยกอิสระ **Monorepo** เป็นทางเลือกถ้าเครื่องมือที่เกี่ยวข้องหรือ shared package จะอยู่ร่วมกัน โดยแลกการ deploy อิสระกับ tooling ร่วม
 >
 > ---
 >
-> ❓ **Q2** - **Tech stack**: todo CLI นี้ควรใช้ stack ใด?
+> ❓ **Q2** - **Tech stack**: todo CLI นี้ควรใช้ **Go** แทน **Node.js** สำหรับ stack ใช่ไหม?
 >
 > ➡️ แนะนำ **Go** — binary เดียวขนาดเล็ก ตั้ง runtime น้อยสำหรับ CLI นี้ **Node.js** เป็นทางเลือกที่ใช้ได้ถ้าเครื่องมือ JavaScript และการ iterate เร็วสำคัญกว่าความง่ายในการ deploy
 
@@ -131,7 +132,7 @@ DSH ตรวจพบ skill ใหม่ เปลี่ยนชื่อ ห�
 
 ## การตรวจสอบ
 
-งานตรวจสอบแบบ static จะถูกรันทุกครั้งที่ push และ pull request ผ่าน [`.github/workflows/validate.yml`](.github/workflows/validate.yml) รันชุดเดียวกันได้ในเครื่อง:
+งานตรวจสอบแบบ static จะถูกรันเมื่อ push ไปที่ `main` และทุก pull request ผ่าน [`.github/workflows/validate.yml`](.github/workflows/validate.yml) รันชุดเดียวกันได้ในเครื่อง:
 
 ```bash
 python3 -m pip install -r requirements-dev.txt
@@ -140,13 +141,15 @@ python3 scripts/validate.py
 
 สคริปต์ตรวจ frontmatter ของ skill, ความยาว description, flag การเรียกใช้โดย model/ผู้ใช้, ลิงก์แบบ relative และ heading anchor, ไฟล์ที่จำเป็น, license, ช่องว่างท้ายบรรทัด และ final newline
 
+CI จะรัน unit tests ของ validator และ static checks บน Python 3.9 และ 3.12
+
 ส่วน behavioral scenarios เป็นการทดสอบแบบ manual: ทำตาม [`evals/README.md`](evals/README.md) แล้วรันกรณีใน [`evals/scenarios.md`](evals/scenarios.md) กับเซสชัน DSH ใหม่ในโฟลเดอร์ชั่วคราว การตรวจแบบ static ไม่สามารถยืนยันได้ว่า agent จะปฏิบัติตาม gate
 
 ## หมายเหตุ
 
 - **แหล่งข้อมูลหลัก** — [`SKILL.md`](SKILL.md) เก็บคำสั่งจริง ควรอัปเดต [README.md](README.md) และ [README.th.md](README.th.md) ให้ตรงกันเมื่อแก้ skill
 - **ไม่ใช่การบล็อกระดับระบบ** — เป็นเพียง guardrail ระดับคำสั่ง agent ควรปฏิบัติตาม แต่ไม่ได้บังคับสิทธิ์ในระดับ tool หรือ filesystem
-- **ขอบเขต** — ใช้กับ repository และงาน scaffold โปรเจกต์ใหม่เท่านั้น คำถามการเขียนโปรแกรมทั่วไป งานฟีเจอร์ในแอปเดิม bug fix, code snippet และการแก้โค้ดทั่วไปอยู่นอกขอบเขต
+- **ขอบเขต** — ใช้กับ repository ใหม่และงาน scaffold ระดับโปรเจกต์เท่านั้น คำถามการเขียนโปรแกรมทั่วไป งานฟีเจอร์ในแอปเดิม bug fix, code snippet และการแก้โค้ดทั่วไปอยู่นอกขอบเขต
 - **โปรเจกต์เดิม** — ใช้เฉพาะ architecture หรือ stack ที่ชัดเจนและเหมาะสมกับ component ใหม่ หากเพิ่ม app หรือ service ในโปรเจกต์เดิม ให้ใช้ decision interview กับ gate decision ใด ๆ ที่ยังเปิดอยู่
 - **ตัวอย่างโครงสร้าง** — [`references/structure-examples.md`](references/structure-examples.md) เป็นเพียงตัวอย่างเสริม ให้ตัดส่วนที่โปรเจกต์ไม่ได้ใช้ออก
 - **สัญญาอนุญาต** — MIT (ดู [LICENSE](LICENSE))

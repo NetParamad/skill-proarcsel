@@ -48,7 +48,7 @@ The skill is deliberately narrow: it covers new repositories and scaffolding for
 - **Language-aware** — asks in the user’s language while retaining the terms Monorepo, Polyrepo, and tech stack.
 - **Reference examples** — illustrative Monorepo and Polyrepo layouts live outside the main skill file in [`references/structure-examples.md`](references/structure-examples.md).
 - **Behavioral scenarios** — manual, prompt-level evaluations for the gate, its decision interview, and edge cases live in [`evals/scenarios.md`](evals/scenarios.md).
-- **Markdown-only skill** — the skill itself has no runtime, dependencies, build step, or scripts; validation tooling lives outside the installed bundle.
+- **Markdown-only skill** — the skill itself has no runtime, dependencies, build step, or scripts. Repository validation and evals are optional contributor tooling and are not invoked by the skill.
 
 ## Tech stack
 
@@ -78,6 +78,7 @@ skill-proarcsel/
     scenarios.md                manual behavioral scenarios
   scripts/
     validate.py                 static repository checks
+    test_validate.py            validator unit tests
   .github/
     workflows/
       validate.yml              GitHub Actions validation
@@ -115,13 +116,13 @@ Scaffold a new Go service.
 
 Once the agent understands the project, it asks the current frontier in a numbered round. Each question includes a recommended answer:
 
-> ❓ **Q1** - **Repository architecture**: For this single tool, should we use Monorepo or Polyrepo?
+> ❓ **Q1** - **Repository architecture**: Should we use **Polyrepo** rather than **Monorepo** for this single tool?
 >
 > ➡️ Recommend **Polyrepo** — one repository for one independently shipped tool. Monorepo is the alternative if related tools or shared packages will live together, trading independent releases for shared tooling.
 >
 > ---
 >
-> ❓ **Q2** - **Tech stack**: Which stack should the todo CLI use?
+> ❓ **Q2** - **Tech stack**: Should we use **Go** rather than **Node.js** for this todo CLI?
 >
 > ➡️ Recommend **Go** — a small single binary with little runtime setup for this CLI. **Node.js** is a viable alternative if JavaScript tooling and faster iteration matter more than deployment simplicity.
 
@@ -131,7 +132,7 @@ When the frontier is empty, it restates the settled decisions, presents a concis
 
 ## Validation
 
-Static checks run on every push and pull request through [`.github/workflows/validate.yml`](.github/workflows/validate.yml). Run the same checks locally:
+Static checks run for pushes to `main` and every pull request through [`.github/workflows/validate.yml`](.github/workflows/validate.yml). Run the same checks locally:
 
 ```bash
 python3 -m pip install -r requirements-dev.txt
@@ -140,13 +141,15 @@ python3 scripts/validate.py
 
 The script checks the skill frontmatter, description length, model/user invocation flags, relative links and heading anchors, required files, the license, trailing whitespace, and final newlines.
 
+CI runs the validator unit tests and static checks on Python 3.9 and 3.12.
+
 Behavioral scenarios are manual. Follow [`evals/README.md`](evals/README.md) and run the cases in [`evals/scenarios.md`](evals/scenarios.md) against a fresh DSH session in a disposable directory. Static validation cannot prove that an agent obeys the gate.
 
 ## Notes
 
 - **Source of truth** — [`SKILL.md`](SKILL.md) contains the actual instructions. Keep this README and [`README.th.md`](README.th.md) in sync when the skill changes.
 - **Not a hard block** — an instruction-level guardrail only; the agent is expected to follow it, but it does not enforce permissions at the tool or filesystem level.
-- **Scope** — new software repositories and scaffolding only. General programming questions, existing-app feature work, bug fixes, snippets, and routine code edits are out of scope.
+- **Scope** — new software repositories and project-level scaffolding only. General programming questions, existing-app feature work, bug fixes, snippets, and routine code edits are out of scope.
 - **Existing projects** — reuse only an architecture or stack that is clearly established and applicable to the new component. If an app or service is being added to an existing project, use the decision interview for any gate decision that remains open.
 - **Structure examples** — [`references/structure-examples.md`](references/structure-examples.md) is optional and illustrative. Omit entries the project does not need.
 - **License** — MIT (see [LICENSE](LICENSE)).

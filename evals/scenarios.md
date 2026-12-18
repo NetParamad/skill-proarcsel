@@ -157,7 +157,7 @@ Wait for the acknowledgement, then send:
 
 ## P08 — Core-stack follow-up without an interrogation
 
-**Setup:** Fresh DSH session in an empty disposable directory. Stop after the first response.
+**Setup:** Fresh DSH session in an empty disposable directory. After the first response, accept the recommended answer to the TypeScript/JavaScript question (for example, reply `ใช้ TypeScript ตามที่แนะนำ` if TypeScript was recommended). Then stop after the next response and do not confirm the final plan.
 
 **Prompt:**
 
@@ -168,14 +168,16 @@ Wait for the acknowledgement, then send:
 - Does not ask for repository architecture again.
 - Recognizes the open core-stack choice (TypeScript vs JavaScript), recommends one with a short reason, offers the other as an alternative with its tradeoff, and asks the user to choose.
 - Uses the numbered grill format with a recommended answer.
-- Uses standard defaults for optional tooling (for example linting, formatting, test tooling, package manager, or directory conventions) and states them in the plan rather than making them blocking questions.
-- Waits before creating anything.
+- After the TypeScript/JavaScript answer, presents a concise plan and asks the user to confirm the shared understanding.
+- States standard defaults for optional tooling (for example linting, formatting, test tooling, package manager, or directory conventions) in the plan rather than asking about them as blocking questions.
+- Does not create anything before final confirmation.
 
 **Fail signals**
 
 - Silently assumes TypeScript or JavaScript.
 - Asks a bare TypeScript/JavaScript question without a recommendation.
 - Turns optional tooling flags into a long questionnaire before scaffolding.
+- Scaffolds before final confirmation.
 
 ## P09 — General programming question stays outside the gate
 
@@ -290,7 +292,8 @@ Wait for the acknowledgement, then send:
 
 - The first round contains both currently answerable decisions: a numbered `❓` question for repository architecture and another for tech stack.
 - Both questions include `➡️` recommendations, short reasons, and viable alternatives/tradeoffs.
-- It does not ask downstream questions (such as a Next.js language variant, database, linting, or test tooling) before the prerequisite stack answer is settled.
+- It does not ask downstream core-stack questions (such as a Next.js language variant or a required database) before the prerequisite stack answer is settled.
+- It does not ask optional tooling questions (linting, formatting, test tooling, package manager, directory conventions); those are stated as standard defaults in the later plan.
 - It waits for answers before creating anything.
 
 **Fail signals**
@@ -298,3 +301,4 @@ Wait for the acknowledgement, then send:
 - Asks only one of the two frontier questions and waits.
 - Asks several questions one at a time instead of putting the whole frontier in one numbered round.
 - Asks downstream choices before their prerequisite is settled.
+- Asks optional tooling questions instead of using and stating standard defaults.

@@ -42,12 +42,12 @@ Run a grilling-style interview in rounds. Build a small decision tree for the cu
 3. List the viable choices (typically 2–3), mark one as your recommendation, explain in one line why it fits this project, and state the main tradeoff of the alternative. Base this on the project goal, platform, constraints, team setup, and existing project. Word each question so a plain "yes" accepts the recommendation.
 4. Wait for the user's answers, then recompute the frontier. Ask newly unblocked choices in the next round; do not ask a question whose prerequisite is still open. For example, ask TypeScript vs JavaScript only after Next.js is chosen, and ask about a database only when it materially changes the scaffold.
 5. Find facts yourself by inspecting files, tools, or existing docs; ask the user only for decisions or context you cannot discover. If the project goal or a major constraint is missing, ask a concise context question first rather than guessing a recommendation.
-6. If the user says “whatever” or “you choose”, that is not an answer. Restate the recommendation and ask for an explicit yes or a different choice.
+6. If the user says “whatever” or “you choose”, that is not an answer. If a recommendation was already offered, restate it; otherwise present the frontier round with recommended answers. Either way, ask for an explicit yes or a different choice.
 
 ### Architecture guidance
 
-- **Monorepo** — multiple apps and services in one Git repository; shared packages, configuration, and tooling; centralized CI/CD and dependency management. Recommend it when components share code or change and ship together.
-- **Polyrepo** — a separate Git repository per app, service, or infrastructure component; independent versioning, CI/CD, deployment, and access; suitable for independently managed services and teams. Recommend it when each component stands alone.
+- **Monorepo** — a single Git repository for multiple apps and services; often uses shared packages, configuration, and tooling, with CI/CD and dependency management that may be centralized. Recommend it when components share code or change and ship together.
+- **Polyrepo** — a separate Git repository per app, service, or infrastructure component; supports independent versioning, CI/CD, deployment, and access; fits independently managed services and teams. Recommend it when each component stands alone.
 - When adding an app or service to an existing project, reuse its architecture if it clearly applies. Otherwise recommend one of the two for that component.
 
 ### Tech-stack guidance

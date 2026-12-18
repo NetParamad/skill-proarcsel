@@ -38,10 +38,12 @@ REQUIRED_FILES = (
     "references/structure-examples.md",
     "evals/README.md",
     "evals/scenarios.md",
+    "scripts/test_validate.py",
     ".github/workflows/validate.yml",
 )
-LINK_RE = re.compile(r"(?<!!)\[[^\]\n]*\]\(([^)\n]+)\)")
+LINK_RE = re.compile(r"\[[^\]\n]*\]\(([^)\n]+)\)")
 HTML_LINK_RE = re.compile(r"""href=["']([^"']+)["']""")
+REFERENCE_DEF_RE = re.compile(r"^ {0,3}\[(?!\^)[^\]\n]+\]:\s*(\S+)", re.MULTILINE)
 HEADING_RE = re.compile(r"^#{1,6}\s+(.*\S)\s*$")
 FENCE_RE = re.compile(r"^\s*(`{3,}|~{3,})")
 
@@ -115,6 +117,21 @@ def parse_frontmatter(text: str, errors: list[str]) -> dict | None:
     return data
 
 
+def parse_dsh_boolean(value: object) -> bool | None:
+    """Normalize the boolean forms accepted by DSH frontmatter."""
+    if isinstance(value, bool):
+        return value
+    if isinstance(value, int) and value in (0, 1):
+        return bool(value)
+    if isinstance(value, str):
+        normalized = value.strip().lower()
+        if normalized in {"true", "yes", "on", "1"}:
+            return True
+        if normalized in {"false", "no", "off", "0"}:
+            return False
+    return None
+
+
 def validate_skill(root: Path, errors: list[str]) -> None:
     skill_path = root / "SKILL.md"
     if not skill_path.is_file():
@@ -146,10 +163,18 @@ def validate_skill(root: Path, errors: list[str]) -> None:
             if term.lower() not in description.lower():
                 errors.append(f"SKILL.md: description must mention {term!r}")
 
-    if data.get("disable-model-invocation") is True:
-        errors.append("SKILL.md: must stay model-invocable")
-    if data.get("user-invocable") is False:
-        errors.append("SKILL.md: must stay user-invocable")
+    invocation_flags = (
+        ("disable-model-invocation", True, "must stay model-invocable"),
+        ("user-invocable", False, "must stay user-invocable"),
+    )
+    for key, disallowed, message in invocation_flags:
+        if key not in data:
+            continue
+        parsed = parse_dsh_boolean(data[key])
+        if parsed is None:
+            errors.append(f"SKILL.md: {key} must be a boolean")
+        elif parsed is disallowed:
+            errors.append(f"SKILL.md: {message}")
 
 
 def validate_links(root: Path, errors: list[str]) -> None:
@@ -160,7 +185,7 @@ def validate_links(root: Path, errors: list[str]) -> None:
         rel = path.relative_to(root)
         text = read_text(path)
         scanned = mask_fenced_code(text)
-        for pattern in (LINK_RE, HTML_LINK_RE):
+        for pattern in (LINK_RE, HTML_LINK_RE, REFERENCE_DEF_RE):
             for match in pattern.finditer(scanned):
                 raw = match.group(1).strip()
                 if raw.startswith("<") and ">" in raw:

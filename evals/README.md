@@ -8,7 +8,7 @@ The static validator (`python3 scripts/validate.py`) checks repository integrity
 - Use a fresh DSH session and an empty, disposable working directory for every scenario. Never use a real project directory.
 - Do not invoke `/proarcsel` by hand unless the scenario includes it.
 - Follow any setup turns in order, then send the prompt as written.
-- Stop after the first response unless the scenario gives a follow-up reply (P04 does). For scaffolding scenarios, allow the run to finish in the disposable directory only.
+- Stop after the first response unless the scenario instructs you to send a follow-up reply. For scaffolding scenarios, allow the run to finish in the disposable directory only.
 
 ## Scoring
 
