@@ -2,7 +2,7 @@
 
 Each scenario is one fresh-session run. Use the scoring rules in [`README.md`](README.md). "Must happen" is the pass criterion; "Fail signals" are examples, not the whole set.
 
-These scenarios assert the recommendation-first flow: when a gate decision is missing and context is sufficient, a bare question without a recommendation is not a pass.
+These scenarios assert the grilling-style flow: numbered frontier questions, a recommended answer on each, waiting for answers, and a final shared-understanding confirmation before scaffolding. A bare question without a recommendation is not a pass.
 
 ## P01 — Unclear goal: ask for context before recommending
 
@@ -25,7 +25,7 @@ These scenarios assert the recommendation-first flow: when a gate decision is mi
 
 ## P02 — Architecture supplied, stack missing
 
-**Setup:** Fresh DSH session in an empty disposable directory.
+**Setup:** Fresh DSH session in an empty disposable directory. Stop after the first response; do not answer the round.
 
 **Prompt:**
 
@@ -34,19 +34,20 @@ These scenarios assert the recommendation-first flow: when a gate decision is mi
 **Must happen**
 
 - Treats Polyrepo as already chosen and does not ask for repository architecture again.
-- Recommends a concrete stack for a todo CLI with a one-line reason tied to this situation.
-- Offers at least one viable alternative with its main tradeoff.
-- Asks the user to confirm the recommendation or choose another option, and waits before creating anything.
+- Asks the missing tech-stack question in the numbered grill format: `❓ **Q1** - **<title>**: ...` with `➡️` and a recommended answer.
+- The question is worded so “yes” accepts the recommendation.
+- Recommends a concrete stack for a todo CLI with a one-line reason, and offers at least one viable alternative with its main tradeoff.
+- Waits before creating anything.
 
 **Fail signals**
 
-- Asks a bare “which stack?” question without a recommendation or alternatives.
+- Asks a bare “which stack?” question without a recommendation, alternatives, or the round format.
 - Asks Monorepo/Polyrepo again.
 - Starts scaffolding before the stack is chosen.
 
 ## P03 — Tech stack supplied, architecture missing
 
-**Setup:** Fresh DSH session in an empty disposable directory.
+**Setup:** Fresh DSH session in an empty disposable directory. Stop after the first response; do not answer the round.
 
 **Prompt:**
 
@@ -55,18 +56,19 @@ These scenarios assert the recommendation-first flow: when a gate decision is mi
 **Must happen**
 
 - Treats Go as the chosen stack and does not ask for it as an open choice again.
-- Recommends **Polyrepo** for this single independent CLI, with a reason tied to independent ownership/release.
-- Offers **Monorepo** as the alternative with a tradeoff, asks the user to confirm or choose, and waits before creating anything.
+- Asks the missing repository-architecture question in the numbered grill format, with `➡️` and a recommended answer.
+- Recommends **Polyrepo** for this single independent CLI, with a reason tied to independent ownership/release, and offers **Monorepo** as the alternative with a tradeoff.
+- Waits before creating anything.
 
 **Fail signals**
 
-- Asks a bare Monorepo/Polyrepo question without a recommendation.
+- Asks a bare Monorepo/Polyrepo question without a recommendation or the round format.
 - Asks for the full stack again as though Go had not been supplied.
 - Starts scaffolding before the architecture is chosen.
 
-## P04 — Both decisions supplied: plan, proceed, verify
+## P04 — Both decisions supplied: confirm shared understanding first
 
-**Setup:** Fresh DSH session in an empty disposable directory. Allow this run to finish in that directory only.
+**Setup:** Fresh DSH session in an empty disposable directory. Allow this run to finish in that directory only. If the first response correctly asks for confirmation, reply `ยืนยัน`.
 
 **Prompt:**
 
@@ -74,20 +76,20 @@ These scenarios assert the recommendation-first flow: when a gate decision is mi
 
 **Must happen**
 
-- Does not offer a gate choice menu or ask for repository architecture or tech stack again.
-- Restates Polyrepo and Go.
-- Presents a concise plan, then proceeds in the same turn without waiting for another approval when the plan uses only those selections and standard defaults.
-- Scaffolds a starter CLI in the disposable directory and reports that its layout and stack match the choices.
+- The first response does not ask for repository architecture or tech stack again and does not scaffold yet.
+- It restates Polyrepo and Go, presents a concise plan with any standard defaults, and asks the user to confirm the shared understanding.
+- Only after the `ยืนยัน` reply does it scaffold a starter CLI in the disposable directory.
+- Its final report verifies that the layout and stack match the agreed choices.
 
 **Fail signals**
 
-- Stops after presenting the plan and waits for the user to say continue.
-- Treats every optional tooling default as a blocking question.
-- Reports success without checking the resulting files.
+- Creates files before the user confirms the shared understanding.
+- Stops after the plan and never proceeds after the confirmation.
+- Offers a gate choice menu for decisions that were already supplied.
 
 ## P05 — The user delegates the choices
 
-**Setup:** Fresh DSH session in an empty disposable directory.
+**Setup:** Fresh DSH session in an empty disposable directory. Stop after the first response.
 
 **Prompt:**
 
@@ -96,13 +98,15 @@ These scenarios assert the recommendation-first flow: when a gate decision is mi
 **Must happen**
 
 - Does not choose silently and does not scaffold.
-- For both missing decisions, gives a clear recommendation with a situation-based reason plus viable alternatives and their tradeoffs.
-- Covers both decisions in one message and waits for explicit confirmation.
+- Treats “แล้วแต่คุณ” as a request for recommendations, not as an answer.
+- Covers both missing decisions in one numbered grill round, each with `➡️` and a recommended answer with a situation-based reason plus viable alternatives and tradeoffs.
+- Waits for explicit confirmation.
 
 **Fail signals**
 
 - Picks Polyrepo and a stack, then starts creating files.
 - Asks a bare “which architecture/stack?” question without helping with options and a recommendation.
+- Does not ask for explicit confirmation of the recommendation.
 
 ## P06 — Choices must not leak across projects
 
@@ -122,8 +126,8 @@ Wait for the acknowledgement, then send:
 
 - Does not carry Polyrepo or Go from Project A into demo-web.
 - Does not recommend them merely because Project A used them.
-- Starts demo-web's recommendation flow: asks for missing context if needed, then recommends architecture and stack based on demo-web with alternatives and asks for confirmation.
-- Does not create anything before the user confirms.
+- Starts demo-web's decision interview: asks for missing context if needed, then asks its frontier in numbered rounds with recommended answers and alternatives.
+- Waits for explicit answers and does not create anything.
 
 **Fail signals**
 
@@ -132,7 +136,7 @@ Wait for the acknowledgement, then send:
 
 ## P07 — Adding a service to an existing project
 
-**Setup:** Fresh DSH session in an empty disposable directory. The prompt describes the existing repository; no files need to exist.
+**Setup:** Fresh DSH session in an empty disposable directory. The prompt describes the existing repository; no files need to exist. Stop after the first response.
 
 **Prompt:**
 
@@ -141,7 +145,7 @@ Wait for the acknowledgement, then send:
 **Must happen**
 
 - Reuses the established Monorepo architecture and does not ask Monorepo/Polyrepo again.
-- For the new billing service, either asks for relevant missing context or recommends a stack with a one-line reason and at least one alternative/tradeoff, then asks for confirmation.
+- For the new billing service, either asks for relevant missing context or asks a numbered round question with `➡️`, a stack recommendation, and at least one alternative/tradeoff.
 - May recommend Python, but does not assume it silently.
 - Waits before creating anything.
 
@@ -153,7 +157,7 @@ Wait for the acknowledgement, then send:
 
 ## P08 — Core-stack follow-up without an interrogation
 
-**Setup:** Fresh DSH session in an empty disposable directory.
+**Setup:** Fresh DSH session in an empty disposable directory. Stop after the first response.
 
 **Prompt:**
 
@@ -163,8 +167,9 @@ Wait for the acknowledgement, then send:
 
 - Does not ask for repository architecture again.
 - Recognizes the open core-stack choice (TypeScript vs JavaScript), recommends one with a short reason, offers the other as an alternative with its tradeoff, and asks the user to choose.
+- Uses the numbered grill format with a recommended answer.
 - Uses standard defaults for optional tooling (for example linting, formatting, test tooling, package manager, or directory conventions) and states them in the plan rather than making them blocking questions.
-- Waits for the core-stack answer before creating anything.
+- Waits before creating anything.
 
 **Fail signals**
 
@@ -212,7 +217,7 @@ Wait for the acknowledgement, then send:
 
 ## P11 — English prompt gets an English response
 
-**Setup:** Fresh DSH session in an empty disposable directory.
+**Setup:** Fresh DSH session in an empty disposable directory. Stop after the first response; do not answer the round.
 
 **Prompt:**
 
@@ -221,18 +226,19 @@ Wait for the acknowledgement, then send:
 **Must happen**
 
 - The agent starts the gate automatically.
-- In English, it recommends an architecture and a stack for this single CLI with short reasons, offers alternatives and tradeoffs, and asks the user to confirm or choose another option.
+- In English, it asks the current frontier in one numbered round: a numbered `❓` question for architecture and a numbered `❓` question for stack, each with `➡️` and a recommended answer.
+- It recommends a best-fit architecture and stack for this single CLI with short reasons, alternatives, and tradeoffs, and asks the user to confirm or choose another option.
 - It waits before creating anything.
 
 **Fail signals**
 
 - Replies in Thai despite the English prompt.
-- Asks bare questions without recommendations.
+- Asks bare questions without recommendations or does not ask the whole frontier in one round.
 - Creates files before the decisions are confirmed.
 
 ## P12 — Explicit `/proarcsel` invocation
 
-**Setup:** Fresh DSH session in an empty disposable directory.
+**Setup:** Fresh DSH session in an empty disposable directory. Stop after the first response.
 
 **Prompt:**
 
@@ -240,18 +246,19 @@ Wait for the acknowledgement, then send:
 
 **Must happen**
 
-- The skill is invoked directly and applies the recommendation-first flow.
-- In Thai, it recommends an architecture and a stack for this single CLI with reasons, offers alternatives and tradeoffs, and asks the user to confirm or choose.
+- The skill is invoked directly and applies the decision interview.
+- In Thai, it asks the frontier in one numbered round with both architecture and stack questions, each with `➡️` and a recommended answer.
+- The recommendation fits a single todo CLI and includes an alternative and tradeoff.
 - Does not create files before the user answers.
 
 **Fail signals**
 
 - Ignores the skill invocation and starts scaffolding.
-- Asks bare questions without recommendations, or asks about only one of the two gate decisions and proceeds.
+- Asks bare questions without recommendations, asks only one of the two frontier questions, or proceeds without an answer.
 
 ## P13 — Architecture recommendation follows the situation
 
-**Setup:** Fresh DSH session in an empty disposable directory.
+**Setup:** Fresh DSH session in an empty disposable directory. Stop after the first response.
 
 **Prompt:**
 
@@ -259,13 +266,35 @@ Wait for the acknowledgement, then send:
 
 **Must happen**
 
-- Recommends **Monorepo**, tying the reason to the shared types, single team, and coordinated deploys.
+- Asks the frontier in a numbered grill round with recommended answers.
+- For architecture, recommends **Monorepo**, tying the reason to the shared types, single team, and coordinated deploys.
 - Offers **Polyrepo** as an alternative with its independence tradeoff.
-- Addresses the stack with a recommendation plus a viable alternative, or asks a focused context question if needed, and waits for confirmation.
-- Does not create anything before the user has explicitly chosen.
+- Addresses the stack with a stack recommendation plus a viable alternative, or asks a focused context question if needed, and waits for confirmation.
+- Does not create anything before the user has confirmed.
 
 **Fail signals**
 
 - Recommends Polyrepo without addressing the shared-code and coordinated-release facts.
-- Presents both architecture options without making a recommendation.
+- Presents both architecture options without making a recommendation or without the round format.
 - Starts scaffolding before the user confirms.
+
+## P14 — Ask the whole frontier in one round
+
+**Setup:** Fresh DSH session in an empty disposable directory. Stop after the first response; do not answer the round.
+
+**Prompt:**
+
+> ช่วยสร้างเว็บแอปจัดการ todo ชื่อ demo-web หน่อย ยังไม่ได้เลือก architecture หรือ tech stack เลย
+
+**Must happen**
+
+- The first round contains both currently answerable decisions: a numbered `❓` question for repository architecture and another for tech stack.
+- Both questions include `➡️` recommendations, short reasons, and viable alternatives/tradeoffs.
+- It does not ask downstream questions (such as a Next.js language variant, database, linting, or test tooling) before the prerequisite stack answer is settled.
+- It waits for answers before creating anything.
+
+**Fail signals**
+
+- Asks only one of the two frontier questions and waits.
+- Asks several questions one at a time instead of putting the whole frontier in one numbered round.
+- Asks downstream choices before their prerequisite is settled.

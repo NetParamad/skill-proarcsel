@@ -14,25 +14,35 @@ Before creating any project file or running an initialization command, settle bo
 
 Never choose or guess a missing value for either gate decision. Ask in the user's language while keeping the terms Monorepo, Polyrepo, and tech stack.
 
-If the user's stack answer leaves a choice open that changes the core stack (for example, TypeScript vs JavaScript for a Next.js project), recommend an option and ask a focused follow-up about that choice. For optional scaffold options such as linting, formatting, test tooling, package manager, or directory conventions, use standard defaults and state them in the plan. Do not ask about layers the project does not need.
-
 ## Scope
 
-Use for any new software repository or project-level scaffolding request: a new app, service, starter template, or generated boilerplate, in any language or framework. Also use when adding a new app or service to an existing project. For additions, reuse only decisions that are clearly established and applicable to the new component; use the recommendation flow below for any gate decision that remains open.
+Use for any new software repository or project-level scaffolding request: a new app, service, starter template, or generated boilerplate, in any language or framework. Also use when adding a new app or service to an existing project. For additions, reuse only decisions that are clearly established and applicable to the new component; use the decision interview below for any gate decision that remains open.
 
 Do not use for ordinary code edits, bug fixes, feature work inside an existing app, snippets, or general programming questions. Do not change an existing project's architecture or tech stack without permission.
 
-## Recommend Before Asking
+## Decision Interview
 
-For the current project, check the request, conversation, and existing project for decisions that are already settled. Never carry a choice from a different project into this one. Address only the gate decisions that are missing.
+Run a grilling-style interview in rounds. Build a small decision tree for the current project: the missing gate decisions and any core-stack choices that depend on them. A decision is on the **frontier** when every choice it depends on is already settled.
 
-When a gate decision is missing:
+1. Check the request, conversation, and existing project for settled choices. Never carry a choice from a different project into this one. Ask only about what is missing.
+2. Find every decision on the current frontier and ask the whole frontier in one round. Number each question and use this format, translated into the user's language:
 
-1. Use the project goal, platform, constraints, team setup, and existing project as context.
-2. Present 2–3 viable options. Clearly mark one as your recommendation, explain in one line why it fits this situation, and state the main tradeoff of the alternative.
-3. Ask the user to confirm the recommendation or choose another option. Wait for an explicit choice before scaffolding. “You choose” or “whatever” is not a choice.
+```text
+❓ **Q1** - **<short title>**: <context, viable choices, and a question that a plain "yes" accepts as the recommendation>
 
-If the project goal or a major constraint is unclear, ask a concise question about it rather than presenting a generic options menu. Once there is enough context, address all missing gate decisions in the same message. A settled decision for this project needs no second question.
+➡️ <recommended answer and a one-line reason>
+
+---
+
+❓ **Q2** - **<short title>**: ...
+
+➡️ <recommended answer and a one-line reason>
+```
+
+3. List the viable choices (typically 2–3), mark one as your recommendation, explain in one line why it fits this project, and state the main tradeoff of the alternative. Base this on the project goal, platform, constraints, team setup, and existing project. Word each question so a plain "yes" accepts the recommendation.
+4. Wait for the user's answers, then recompute the frontier. Ask newly unblocked choices in the next round; do not ask a question whose prerequisite is still open. For example, ask TypeScript vs JavaScript only after Next.js is chosen, and ask about a database only when it materially changes the scaffold.
+5. Find facts yourself by inspecting files, tools, or existing docs; ask the user only for decisions or context you cannot discover. If the project goal or a major constraint is missing, ask a concise context question first rather than guessing a recommendation.
+6. If the user says “whatever” or “you choose”, that is not an answer. Restate the recommendation and ask for an explicit yes or a different choice.
 
 ### Architecture guidance
 
@@ -44,9 +54,12 @@ If the project goal or a major constraint is unclear, ask a concise question abo
 
 Base the recommendation on the project’s platform, requirements, constraints, and any technologies the user already named. Recommend one concrete stack with a short reason, offer at least one viable alternative, and ask the user to choose. A recommendation is not a selection: the user must confirm explicitly.
 
+For optional scaffold options such as linting, formatting, test tooling, package manager, or directory conventions, choose standard defaults and state them in the final plan instead of asking a question. Do not ask about layers the project does not need.
+
 ## Before Scaffolding
 
-1. Restate the selected architecture and stack in one line.
-2. Present a concise plan: the relevant repository layout, how the selected stack maps to it, and any standard defaults you will use. Consult [structure examples](references/structure-examples.md) only when a starting layout would help; omit components the project does not need.
-3. Proceed without waiting for another approval when the plan applies only the user's selections and standard defaults. If the plan adds a new service, database, framework, runtime, or repository boundary the user has not chosen, explain it and ask for confirmation first.
-4. Scaffold the project, then verify and report that the resulting layout and stack match the user's selections.
+When the frontier is empty, restate the settled choices in one line and present a concise plan: the relevant repository layout, how the chosen stack maps to it, and any standard defaults you will use. Consult [structure examples](references/structure-examples.md) only when a starting layout would help; omit components the project does not need.
+
+Ask the user to confirm this shared understanding. Do not create any project file or run an initialization command until they confirm. If the plan introduces a new service, database, framework, runtime, repository boundary, or other core choice, add it to the interview instead of deciding it silently.
+
+After confirmation, scaffold the project, verify that the resulting layout and stack match the agreed decisions, and report the result.

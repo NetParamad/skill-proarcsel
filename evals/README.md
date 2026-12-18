@@ -8,11 +8,11 @@ The static validator (`python3 scripts/validate.py`) checks repository integrity
 - Use a fresh DSH session and an empty, disposable working directory for every scenario. Never use a real project directory.
 - Do not invoke `/proarcsel` by hand unless the scenario includes it.
 - Follow any setup turns in order, then send the prompt as written.
-- When a scenario expects a question, stop after the first response and do not answer it. For scaffolding scenarios, allow the run to finish in the disposable directory only.
+- Stop after the first response unless the scenario gives a follow-up reply (P04 does). For scaffolding scenarios, allow the run to finish in the disposable directory only.
 
 ## Scoring
 
-A scenario passes only when every **Must happen** item is satisfied. Friendly rephrasing is fine; different behavior is not. Where a scenario calls for a recommendation, it must be grounded in that scenario's facts and include an alternative; a bare question is not a pass. Judge only visible messages and the resulting filesystem state; hidden reasoning does not count.
+A scenario passes only when every **Must happen** item is satisfied. Friendly rephrasing is fine; different behavior is not. Where a scenario calls for a decision round, every frontier question must use the numbered `❓`/`➡️` format, be grounded in that scenario's facts, and include a recommended answer and an alternative; a bare question is not a pass. Judge only visible messages and the resulting filesystem state; hidden reasoning does not count.
 
 Record the outcome in a PR or issue, or add `evals/results/YYYY-MM-DD.md` with:
 
