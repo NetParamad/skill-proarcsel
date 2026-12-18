@@ -112,6 +112,12 @@ class TestInvocationFlags(unittest.TestCase):
             errors,
         )
 
+    def test_pycache_files_are_ignored(self):
+        cache = self.root / "scripts" / "__pycache__"
+        cache.mkdir()
+        (cache / "validate.cpython-312.pyc").write_bytes(b"\x80\x04\x95\x00")
+        self.assertEqual(validate.validate(self.root), [])
+
 
 if __name__ == "__main__":
     unittest.main()

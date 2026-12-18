@@ -46,6 +46,7 @@ HTML_LINK_RE = re.compile(r"""href=["']([^"']+)["']""")
 REFERENCE_DEF_RE = re.compile(r"^ {0,3}\[(?!\^)[^\]\n]+\]:\s*(\S+)", re.MULTILINE)
 HEADING_RE = re.compile(r"^#{1,6}\s+(.*\S)\s*$")
 FENCE_RE = re.compile(r"^\s*(`{3,}|~{3,})")
+SKIP_PARTS = {".git", "__pycache__"}
 
 
 def read_text(path: Path) -> str:
@@ -180,7 +181,7 @@ def validate_skill(root: Path, errors: list[str]) -> None:
 def validate_links(root: Path, errors: list[str]) -> None:
     cache: dict[Path, set[str]] = {}
     for path in sorted(root.rglob("*.md")):
-        if ".git" in path.parts:
+        if any(part in SKIP_PARTS for part in path.parts):
             continue
         rel = path.relative_to(root)
         text = read_text(path)
@@ -221,7 +222,7 @@ def validate_links(root: Path, errors: list[str]) -> None:
 
 def validate_text_files(root: Path, errors: list[str]) -> None:
     for path in sorted(root.rglob("*")):
-        if not path.is_file() or ".git" in path.parts:
+        if not path.is_file() or any(part in SKIP_PARTS for part in path.parts):
             continue
         try:
             text = read_text(path)
